@@ -315,6 +315,20 @@ again to close it. Several can be open at once.
   and points show as a dash. While live it shows the score, quarter, and time
   left. After the game it shows `Final` and the score, and the projection is
   dropped. A player with no game this week reads `no game`.
+- **Colors:** each of your players is colored against the player in the same
+  row on the other side. The whole cell takes the color: name, points, slot, and
+  game line. Your opponent's side is not colored.
+
+  | Color | Meaning |
+  |---|---|
+  | Green | Ahead by more than 2 points |
+  | Red | Behind by more than 2 points |
+  | Yellow | Within 2 points either way. A gap of exactly 2.00 is yellow. |
+  | Grey | Your player's game has not started, or the player has no game this week |
+
+  An opponent who has not started counts as 0 once your player has. A row with
+  no player opposite, such as every row of the Yahoo public league, gets no color
+  unless your player is still grey.
 - **Flashes:** points inside an open card flash by the same rules as the rest of
   the page (a move of 2 or more).
 - **Remembered:** an open card stays open through every automatic update and

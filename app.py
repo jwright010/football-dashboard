@@ -743,6 +743,11 @@ PAGE = """<!doctype html>
   .fx-c-sub { margin-top: 0.1rem; font-size: 0.72rem; color: var(--dim); }
   .fx-c-sub .fx-slot { font-weight: 600; color: var(--faint); }
   .fx-gap { font-size: 0.8rem; color: var(--faint); padding: 0.3rem 0.6rem; }
+  /* Your rows, colored against the player opposite. The whole cell takes the color. */
+  .fx-cell.tone-idle,  .fx-cell.tone-idle  .fx-c-sub, .fx-cell.tone-idle  .fx-slot { color: var(--pending); }
+  .fx-cell.tone-win,   .fx-cell.tone-win   .fx-c-sub, .fx-cell.tone-win   .fx-slot { color: var(--ahead); }
+  .fx-cell.tone-loss,  .fx-cell.tone-loss  .fx-c-sub, .fx-cell.tone-loss  .fx-slot { color: var(--behind); }
+  .fx-cell.tone-close, .fx-cell.tone-close .fx-c-sub, .fx-cell.tone-close .fx-slot { color: var(--close); }
   @media (max-width: 30rem) {
     .fx.open { padding-left: 0.8rem; padding-right: 0.8rem; }
     .fx-cell, .fx-heads > div, .fx-gap { padding-left: 0.4rem; padding-right: 0.4rem; }
@@ -1472,7 +1477,28 @@ function fxPoints(p) {
   return Number(p.points).toFixed(2);
 }
 
-function fxCell(p, m, teamName, data) {
+// The color of one of your rows, against the player opposite:
+//   idle   your player's game has not started: grey
+//   win    ahead by more than FX_CLOSE points: green
+//   loss   behind by more than FX_CLOSE points: red
+//   close  within FX_CLOSE either way, exactly FX_CLOSE included: yellow
+// An opponent who has not started counts as 0 once yours has. A row with
+// nobody opposite gets no color, since there is nothing to compare.
+const FX_CLOSE = 2;
+
+function fxStarted(p) { return !!(p && p.game && p.game.state !== "pre"); }
+
+function fxTone(mine, theirs) {
+  if (!fxStarted(mine)) return "idle";
+  if (!theirs) return "";
+  // Rounded to cents so 10.1 against 8.1 is exactly 2.00, not 2.0000000000000004.
+  const gap = Math.round(((Number(mine.points) || 0) - (Number(theirs.points) || 0)) * 100) / 100;
+  if (gap > FX_CLOSE) return "win";
+  if (gap < -FX_CLOSE) return "loss";
+  return "close";
+}
+
+function fxCell(p, m, teamName, data, tone) {
   const injured = p.injury_status &&
                   ["ACTIVE", "NORMAL"].indexOf(p.injury_status) === -1;
   const inj = injured
@@ -1480,7 +1506,7 @@ function fxCell(p, m, teamName, data) {
   const over = p.game && p.game.state === "post";
   const proj = !over && Number(p.projected) > 0
     ? ` &middot; proj ${Number(p.projected).toFixed(1)}` : "";
-  return `<div class="fx-cell" data-k="${attr(`mf:${m.platform}|${teamName}|${p.name}`)}">
+  return `<div class="fx-cell${tone ? " tone-" + tone : ""}" data-k="${attr(`mf:${m.platform}|${teamName}|${p.name}`)}">
     <div class="fx-c-top">
       <span class="fx-c-name" title="${attr(p.name)}">${esc(p.name)}${inj}</span>
       <span class="fx-c-pts">${fxPoints(p)}</span>
@@ -1500,7 +1526,7 @@ function fxHeadToHead(m, data) {
   const gap = text => `<div class="fx-gap">${text}</div>`;
   let rows = "";
   for (let i = 0; i < Math.max(mine.length, theirs.length); i++) {
-    const left = mine[i] ? fxCell(mine[i], m, m.me.name, data)
+    const left = mine[i] ? fxCell(mine[i], m, m.me.name, data, fxTone(mine[i], theirs[i]))
       : (!mine.length && i === 0 ? gap("Your lineup isn't loaded for this league.") : "<div></div>");
     const right = theirs[i] ? fxCell(theirs[i], m, m.opponent.name, data)
       : (!theirs.length && i === 0 ? gap("Their lineup isn't loaded for this league.") : "<div></div>");
