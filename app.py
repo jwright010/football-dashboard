@@ -716,6 +716,38 @@ PAGE = """<!doctype html>
   .fx.none  .fx-verdict { color: var(--pending); }
   .fx-proj { font-size: 0.78rem; color: var(--dim); margin-top: 0.35rem; }
 
+  /* Fantasy card, opened: both lineups side by side */
+  .fx[data-fx] { cursor: pointer; }
+  .fx.open { grid-column: 1 / -1; }
+  .fx-toggle {
+    font: inherit; font-size: 0.72rem; font-weight: 600; color: var(--dim);
+    background: none; border: 0; border-radius: 0.3rem;
+    padding: 0.15rem 0.35rem; margin: -0.15rem -0.35rem; cursor: pointer;
+  }
+  .fx-toggle:hover { color: var(--text); }
+  .fx-toggle:focus-visible { outline: 2px solid var(--live); outline-offset: 1px; }
+  .fx-h2h { max-width: 60rem; margin-top: 0.8rem; border-top: 1px solid var(--rule); padding-top: 0.45rem; }
+  .fx-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 0.4rem 0; border-top: 1px solid var(--rule);
+  }
+  .fx-row:first-child { border-top: 0; }
+  .fx-heads { padding: 0 0 0.2rem; font-size: 0.72rem; font-weight: 600; color: var(--dim); }
+  .fx-heads > div { padding: 0 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fx-cell { min-width: 0; padding: 0 0.6rem; border-radius: 0.3rem; }
+  .fx-row > :nth-child(2) { border-left: 1px solid var(--rule); }
+  .fx-c-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+  .fx-c-name { min-width: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+  .fx-c-name .inj { color: var(--behind); font-size: 0.6875rem; margin-left: 0.25rem; }
+  .fx-c-pts { flex: 0 0 auto; font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fx-c-sub { margin-top: 0.1rem; font-size: 0.72rem; color: var(--dim); }
+  .fx-c-sub .fx-slot { font-weight: 600; color: var(--faint); }
+  .fx-gap { font-size: 0.8rem; color: var(--faint); padding: 0.3rem 0.6rem; }
+  @media (max-width: 30rem) {
+    .fx.open { padding-left: 0.8rem; padding-right: 0.8rem; }
+    .fx-cell, .fx-heads > div, .fx-gap { padding-left: 0.4rem; padding-right: 0.4rem; }
+  }
+
   /* ---------- track indicators ---------- */
   .trk {
     display: inline-flex; align-items: center; gap: 0.35rem;
@@ -1411,7 +1443,89 @@ function projectionVerdict(m) {
     : { cls: "loss", text: `Projected loss by ${shown}` };
 }
 
-function fxCard(m) {
+// Cards the viewer has opened. Kept here because every refresh redraws
+// the cards; a reload closes them all.
+const FX_OPEN = new Set();
+
+function fxKey(m) { return `${m.platform}|${m.me.name}`; }
+
+// One line on a player's game: score and clock when live, the matchup and
+// kickoff before it starts, the final score after.
+function fxGameText(p, data) {
+  const g = p.game;
+  if (!g) return "no game";
+  if (g.is_live) {
+    const left = g.remaining ? ` &middot; ${esc(g.remaining)} left` : "";
+    return `${esc(g.score_line)} &middot; ${esc(g.label)}${left}`;
+  }
+  if (g.state === "pre") {
+    const full = ((data && data.games) || []).find(x => x.event_id === g.event_id);
+    return `${esc(g.own_abbrev)} vs ${esc(g.opp_abbrev)}` +
+           (full ? ` &middot; ${esc(full.kickoff_local)}` : "");
+  }
+  return `${esc(g.label)} &middot; ${esc(g.score_line)}`;
+}
+
+function fxPoints(p) {
+  const started = p.game && p.game.state !== "pre";
+  if (!started && !Number(p.points)) return "&ndash;";
+  return Number(p.points).toFixed(2);
+}
+
+function fxCell(p, m, teamName, data) {
+  const injured = p.injury_status &&
+                  ["ACTIVE", "NORMAL"].indexOf(p.injury_status) === -1;
+  const inj = injured
+    ? `<span class="inj">${esc(p.injury_status.slice(0, 3))}</span>` : "";
+  const over = p.game && p.game.state === "post";
+  const proj = !over && Number(p.projected) > 0
+    ? ` &middot; proj ${Number(p.projected).toFixed(1)}` : "";
+  return `<div class="fx-cell" data-k="${attr(`mf:${m.platform}|${teamName}|${p.name}`)}">
+    <div class="fx-c-top">
+      <span class="fx-c-name" title="${attr(p.name)}">${esc(p.name)}${inj}</span>
+      <span class="fx-c-pts">${fxPoints(p)}</span>
+    </div>
+    <div class="fx-c-sub"><span class="fx-slot">${esc(p.slot)}</span> &middot; ${fxGameText(p, data)}${proj}</div>
+  </div>`;
+}
+
+// Both lineups, starters only, one row per starter in the order each
+// source lists them. A league that does not load one side says so.
+function fxHeadToHead(m, data) {
+  const mine = (m.me.players || []).filter(p => p.is_starter);
+  const theirs = (m.opponent.players || []).filter(p => p.is_starter);
+  if (!mine.length && !theirs.length) {
+    return `<div class="fx-h2h"><div class="note">No lineups to show.</div></div>`;
+  }
+  const gap = text => `<div class="fx-gap">${text}</div>`;
+  let rows = "";
+  for (let i = 0; i < Math.max(mine.length, theirs.length); i++) {
+    const left = mine[i] ? fxCell(mine[i], m, m.me.name, data)
+      : (!mine.length && i === 0 ? gap("Your lineup isn't loaded for this league.") : "<div></div>");
+    const right = theirs[i] ? fxCell(theirs[i], m, m.opponent.name, data)
+      : (!theirs.length && i === 0 ? gap("Their lineup isn't loaded for this league.") : "<div></div>");
+    rows += `<div class="fx-row">${left}${right}</div>`;
+  }
+  return `<div class="fx-h2h">
+    <div class="fx-row fx-heads"><div>${esc(m.me.name)}</div><div>${esc(m.opponent.name)}</div></div>
+    ${rows}
+  </div>`;
+}
+
+function toggleFx(key, fromKeyboard) {
+  // Dragging across text to select it is not a tap on the card.
+  const selected = window.getSelection ? String(window.getSelection()) : "";
+  if (selected && !fromKeyboard) return;
+  if (FX_OPEN.has(key)) FX_OPEN.delete(key); else FX_OPEN.add(key);
+  if (LAST) render(LAST);
+  if (fromKeyboard) {
+    // The redraw replaced the button; put the focus back on its new copy.
+    const again = document.querySelector(`[data-fx="${CSS.escape(key)}"] .fx-toggle`);
+    if (again) again.focus();
+  }
+}
+
+function fxCard(m, data) {
   if (!m.source_ok) {
     return `<div class="fx none">
       <div class="matchup-head"><span class="platform">${esc(m.platform)}</span></div>
@@ -1427,8 +1541,13 @@ function fxCard(m) {
   const margin = me.points - them.points;
   const lead = margin > 0 ? "ahead" : (margin < 0 ? "behind" : "");
 
-  return `<div class="fx ${v.cls}">
-    <div class="matchup-head"><span class="platform">${esc(m.platform)}</span></div>
+  const open = FX_OPEN.has(fxKey(m));
+  return `<div class="fx ${v.cls}${open ? " open" : ""}" data-fx="${attr(fxKey(m))}">
+    <div class="matchup-head">
+      <span class="platform">${esc(m.platform)}</span>
+      <button type="button" class="fx-toggle" aria-expanded="${open}"
+        aria-label="${open ? "Hide" : "Show"} head to head for ${attr(me.name)}">${open ? "Hide" : "Head to head"} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span></button>
+    </div>
     <div class="side you">
       <span class="side-name">${esc(me.name)}</span>
       <span class="side-score ${lead}" data-k="${attr(`t:${m.platform}|${me.name}`)}">${me.points.toFixed(2)}</span>
@@ -1439,6 +1558,7 @@ function fxCard(m) {
     </div>
     ${proj}
     <div class="fx-verdict">${esc(v.text)}</div>
+    ${open ? fxHeadToHead(m, data) : ""}
   </div>`;
 }
 
@@ -1479,7 +1599,7 @@ function tabHome(data) {
   const matchups = data.matchups || [];
   const right =
     (matchups.length ? `<h2>Fantasy</h2><div class="fx-grid" style="grid-template-columns:1fr">
-        ${matchups.map(fxCard).join("")}</div>` : "") +
+        ${matchups.map(m => fxCard(m, data)).join("")}</div>` : "") +
     (data.pickem ? `<h2>Pick'em</h2>` + pickemCard(data.pickem) : "");
   return `<div class="cols2">
     <section><h2>Your players &middot; live</h2>${playersList(live, empty)}</section>
@@ -1500,7 +1620,7 @@ function tabPlayers(data) {
 function tabFantasy(data) {
   const matchups = data.matchups || [];
   if (!matchups.length) return `<div class="note">No fantasy matchups this week.</div>`;
-  return `<div class="fx-grid">${matchups.map(fxCard).join("")}</div>`;
+  return `<div class="fx-grid">${matchups.map(m => fxCard(m, data)).join("")}</div>`;
 }
 
 function rootingRow(g) {
@@ -2290,7 +2410,10 @@ function setTab(tab) {
 // The tab bar is redrawn on every refresh, so listen on its container.
 document.getElementById("tv").addEventListener("click", event => {
   const button = event.target.closest("[data-tab]");
-  if (button) setTab(button.dataset.tab);
+  if (button) { setTab(button.dataset.tab); return; }
+  const card = event.target.closest("[data-fx]");
+  // detail is 0 when Enter or Space pressed the card's button.
+  if (card) toggleFx(card.dataset.fx, event.detail === 0);
 });
 
 refresh();

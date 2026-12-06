@@ -293,7 +293,7 @@ stays visible in every view and on every tab, so switching is always one click.
 |---|---|
 | Home | Your live players; fantasy summaries; your Pick'em status |
 | My Players | Everyone, in two columns: live, and not started. Each player's jersey number sits under the logo, in the same size and color as the team and position text. |
-| Fantasy | Each head-to-head, colored by projected margin |
+| Fantasy | Each head-to-head, colored by projected margin. Click a card to open both lineups; see below. |
 | Rooting Interests | Every goal with a progress bar and an on-track verdict. Goals still in play first, then not started, then goals already decided in a live game, then finished games |
 | BOZO | Your BOZO interests as cards in the Top Players style, without fantasy lines: logo and name; team and position; the game line, amber while live; your wording with the live number. Moneylines and spreads show the team's current margin, like "+3". The number is green when hit or on track, red when missed or off track, and gray before kickoff. Two summary lines sit on top: "X of Y hit" and "X in play, Y remaining, Z finished". Finished counts goals settled either way, including one decided while its game is still going, so the three numbers always add up to the total. |
 | Teams | Every game in three columns, with your pick and your interests. While a game is live, your own fantasy starters in it also show as outlined chips, by name only; a player starting for you in several leagues gets one chip. |
@@ -302,6 +302,27 @@ stays visible in every view and on every tab, so switching is always one click.
 green for a projected win by more than 20, red for a projected loss by more
 than 20, yellow when within 20 either way. A league without a projection shows
 gray.
+
+**Opening a Fantasy card.** Click anywhere on a card on the Fantasy tab or the
+Home tab, or press its **Head to head** button, to open both lineups. Click
+again to close it. Several can be open at once.
+
+- **Layout:** your starters on the left, your opponent's on the right, one row
+  per starter in the order each platform lists them. Bench players are not
+  shown. An open card takes the full width of its row.
+- **Each player:** name and points, then the slot, the game, and the
+  projection. Before kickoff the game line reads like `ATL vs DET · Sun 1:00 PM`
+  and points show as a dash. While live it shows the score, quarter, and time
+  left. After the game it shows `Final` and the score, and the projection is
+  dropped. A player with no game this week reads `no game`.
+- **Flashes:** points inside an open card flash by the same rules as the rest of
+  the page (a move of 2 or more).
+- **Remembered:** an open card stays open through every automatic update and
+  when you switch tabs. A page reload closes them all. Nothing is saved.
+- **Yahoo public league:** the page does not load your opponent's lineup for
+  this league, so the right side reads "Their lineup isn't loaded for this
+  league." Yahoo's public host also sends no per-player projections.
+- **Keyboard:** Tab to the **Head to head** button, then Enter or Space.
 
 **On-track verdicts** on Rooting Interests:
 
