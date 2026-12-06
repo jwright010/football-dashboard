@@ -1,0 +1,33 @@
+{
+  "season": 2026,
+  "week": 13,
+  "league": "752951",
+  "me": {
+    "name": "Sunscreen and Tums",
+    "lineup": [
+      ["QB", "Brock Purdy", "SF"],
+      ["RB", "D'Andre Swift", "CHI"],
+      ["RB", "Bijan Robinson", "ATL"],
+      ["WR", "Jameson Williams", "DET"],
+      ["WR", "Rashee Rice", "KC"],
+      ["TE", "Mike Gesicki", "CIN"],
+      ["W/R/T", "Devin Singletary", "NYG"],
+      ["K", "Ka'imi Fairbairn", "HOU"],
+      ["DEF", "Broncos", "DEN"]
+    ]
+  },
+  "opponent": {
+    "name": "mark's Cool Team",
+    "lineup": [
+      ["QB", "Dak Prescott", "DAL"],
+      ["RB", "Tony Pollard", "TEN"],
+      ["RB", "Rhamondre Stevenson", "NE"],
+      ["WR", "George Pickens", "DAL"],
+      ["WR", "Jaylen Waddle", "DEN"],
+      ["TE", "Hunter Henry", "NE"],
+      ["W/R/T", "Khalil Shakir", "BUF"],
+      ["K", "Brandon Aubrey", "DAL"],
+      ["DEF", "49ers", "SF"]
+    ]
+  }
+}
