@@ -1,0 +1,33 @@
+{
+  "season": 2026,
+  "week": 14,
+  "league": "752951",
+  "me": {
+    "name": "Sunscreen and Tums",
+    "lineup": [
+      ["QB", "Caleb Williams", "CHI"],
+      ["RB", "Bijan Robinson", "ATL"],
+      ["RB", "Kyle Monangai", "CHI"],
+      ["WR", "Jameson Williams", "DET"],
+      ["WR", "Rashee Rice", "KC"],
+      ["TE", "Brock Bowers", "LV"],
+      ["W/R/T", "Bhayshul Tuten", "JAX"],
+      ["K", "Ka'imi Fairbairn", "HOU"],
+      ["DEF", "Broncos", "DEN"]
+    ]
+  },
+  "opponent": {
+    "name": "Shoddy Trades",
+    "lineup": [
+      ["QB", "Jared Goff", "DET"],
+      ["RB", "Chuba Hubbard", "CAR"],
+      ["RB", "Christian McCaffrey", "SF"],
+      ["WR", "Nico Collins", "HOU"],
+      ["WR", "DJ Moore", "BUF"],
+      ["TE", "Travis Kelce", "KC"],
+      ["W/R/T", "Jalen Coker", "CAR"],
+      ["K", "Jake Bates", "DET"],
+      ["DEF", "Texans", "HOU"]
+    ]
+  }
+}
