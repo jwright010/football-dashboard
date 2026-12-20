@@ -1,0 +1,33 @@
+{
+  "season": 2026,
+  "week": 15,
+  "league": "752951",
+  "me": {
+    "name": "Sunscreen and Tums",
+    "lineup": [
+      ["QB", "Brock Purdy", "SF"],
+      ["RB", "Bijan Robinson", "ATL"],
+      ["RB", "D'Andre Swift", "CHI"],
+      ["WR", "Jameson Williams", "DET"],
+      ["WR", "Rashee Rice", "KC"],
+      ["TE", "Brock Bowers", "LV"],
+      ["W/R/T", "Bhayshul Tuten", "JAX"],
+      ["K", "Ka'imi Fairbairn", "HOU"],
+      ["DEF", "Broncos", "DEN"]
+    ]
+  },
+  "opponent": {
+    "name": "2025 All bust team",
+    "lineup": [
+      ["QB", "Jayden Daniels", "WAS"],
+      ["RB", "Jonah Coleman", "DEN"],
+      ["RB", "Josh Jacobs", "GB"],
+      ["WR", "Jaxon Smith-Njigba", "SEA"],
+      ["WR", "Carnell Tate", "TEN"],
+      ["TE", "Tyler Higbee", "LAR"],
+      ["W/R/T", "Matthew Golden", "GB"],
+      ["K", "Evan McPherson", "CIN"],
+      ["DEF", "Packers", "GB"]
+    ]
+  }
+}
