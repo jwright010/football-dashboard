@@ -1,0 +1,33 @@
+{
+  "season": 2026,
+  "week": 16,
+  "league": "752951",
+  "me": {
+    "name": "Sunscreen and Tums",
+    "lineup": [
+      ["QB", "Brock Purdy", "SF"],
+      ["RB", "Bijan Robinson", "ATL"],
+      ["RB", "D'Andre Swift", "CHI"],
+      ["WR", "Jameson Williams", "DET"],
+      ["WR", "Rashee Rice", "KC"],
+      ["TE", "Brock Bowers", "LV"],
+      ["W/R/T", "Bhayshul Tuten", "JAX"],
+      ["K", "Ka'imi Fairbairn", "HOU"],
+      ["DEF", "Broncos", "DEN"]
+    ]
+  },
+  "opponent": {
+    "name": "Shoddy Trades",
+    "lineup": [
+      ["QB", "Jordan Love", "GB"],
+      ["RB", "Chuba Hubbard", "CAR"],
+      ["RB", "Christian McCaffrey", "SF"],
+      ["WR", "Nico Collins", "HOU"],
+      ["WR", "CeeDee Lamb", "DAL"],
+      ["TE", "Travis Kelce", "KC"],
+      ["W/R/T", "Javonte Williams", "DAL"],
+      ["K", "Jake Bates", "DET"],
+      ["DEF", "Texans", "HOU"]
+    ]
+  }
+}
